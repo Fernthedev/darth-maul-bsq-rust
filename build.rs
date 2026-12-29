@@ -1,7 +1,9 @@
 use std::env;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
+use cc::compile_commands::{CompileCommandCollector, json_compilation_database};
 use quest_build_helper::{linker, qpm};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -103,7 +105,19 @@ fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>
         .define(
             "MOD_ID",
             format!("\"{}\"", env::var("CARGO_PKG_NAME")?).as_str(),
-        )
-        .compile("darth_maul_cpp");
+        );
+
+    // build/compile_commands.json tells clangd how the C++ files are compiled. It is
+    // also written if they don't compile, so that editors can show why.
+    let (collector, commands) = CompileCommandCollector::new();
+    let result = build
+        .message_logger(Some(Arc::new(collector)))
+        .try_compile("darth_maul_cpp");
+    std::fs::create_dir_all("build")?;
+    std::fs::write(
+        "build/compile_commands.json",
+        json_compilation_database(commands).to_string(),
+    )?;
+    result?;
     Ok(())
 }

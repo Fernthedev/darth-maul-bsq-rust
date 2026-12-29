@@ -5,7 +5,7 @@ name = "darth_maul_rust"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-rust-version = "1.90"
+rust-version = "1.96"
 
 [lib]
 crate-type = ["cdylib"]
@@ -72,6 +72,6 @@ serde_json = "1.0"
 anyhow = { version = "1.0", features = ["backtrace"] }
 
 [build-dependencies]
-cc = { version = "1.2", features = ["parallel"] }
+cc = { version = "1.16", features = ["compile-commands", "parallel"] }
 serde_json = "1.0"
 quest_build_helper = { git = "https://github.com/QuestPackageManager/quest-hook-rs.git", package = "quest_build_helper" }

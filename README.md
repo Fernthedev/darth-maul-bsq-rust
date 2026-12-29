@@ -88,6 +88,8 @@ While developing:
 
 `qpm2 s copy` only copies this mod, so install the `.qmod` once first to get its dependencies. Both install to the `mods` folder, so the copy replaces the installed version.
 
+Android builds also write `build/compile_commands.json`, so that [clangd](https://clangd.llvm.org/installation) can complete and check the C++ in your editor. Run `qpm2 s dev` once to create it.
+
 ## How the project is laid out
 
 | Path | What it is for |
