@@ -22,7 +22,7 @@ fn move_hands(this: &mut PlayerTransforms) {
         return;
     }
     let config = CONFIG.lock().unwrap();
-    
+
     // OneHandDarthMaul
     if config.darth_maul_one_hand {
         let mut main_saber = this._rightHandTransform;

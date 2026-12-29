@@ -4,7 +4,7 @@ An example of a Beat Saber mod for Quest written in Rust. Use it to learn how a 
 
 The mod itself lets you play with a double-bladed saber, along with other play styles such as one saber, swapped controllers and one colour. It is a port of [QuestDarthMaul](https://github.com/ModdingPink/QuestDarthMaul), originally written by Pink in C++.
 
-It targets **Beat Saber 1.47**. The settings menu is not finished, so for now you change settings in the [config file](#config).
+It targets **Beat Saber 1.47**. In the game, choose a play style in the **Enhanced Play** tab, under Mods next to the song list. The dominant hand, swapped controllers and rumble are in the mod settings. Options marked with `*` turn off score submission.
 
 **New to Quest modding?** Start with the [Quest modding guide][wiki-intro] on the BSMG wiki. It covers what every Quest mod has in common, with C++ examples. This README covers what is different in Rust, and [translates the C++ in the guide](#from-the-c-guide-to-rust).
 
@@ -28,7 +28,7 @@ What you get:
 
 - Memory safety in your own code, and safer wrappers around the game's objects
 - Hooks whose signatures the compiler checks against the game's methods
-- Structured logging, with backtraces when the mod panics
+- Logs with a backtrace when the mod panics
 - The Rust ecosystem, such as Serde for config files
 
 What it costs:
@@ -36,7 +36,7 @@ What it costs:
 - Long first builds, because the game's bindings are large
 - Every game class you use must be enabled as a Cargo feature
 - Large debug builds
-- C++ is still needed for BSML user interfaces and `custom-types` classes
+- C++ is still needed for BSML menus, `custom-types` classes and libraries with only a C++ API
 
 ## From the C++ guide to Rust
 
@@ -50,7 +50,7 @@ What it costs:
 | [Keeping objects alive][wiki-safeptr] | `safe_ptr<T*>` | `SafePtr<T>` |
 | [Logging][wiki-logs] | `logger.info("x: {}", x)` | `info!("x: {x}")` |
 | [Configs][wiki-configs] | `config-utils` | Serde |
-| [Custom types][wiki-custom-types] and [BSML menus][wiki-bsml] | `custom-types`, BSML | Still C++, [called from Rust](#going-further) |
+| [Custom types][wiki-custom-types] and [BSML menus][wiki-bsml] | `custom-types`, BSML | Still C++, [connected to Rust](#menus) |
 
 The guide was written for QPM 1. This project uses QPM 2, so type `qpm2` where the guide says `qpm`. The guide's `qpm s` scripts belong to its template; this project has [its own](#commands).
 
@@ -60,7 +60,10 @@ The guide was written for QPM 1. This project uses QPM 2, so type `qpm2` where t
 
 - [Rust](https://rustup.rs). `rust-toolchain.toml` selects the right nightly, and `rustup` installs it.
 - [QPM 2](https://github.com/QuestPackageManager/QPM.CLI/releases): put `qpm2`, version 2.0.0 or newer, in your `PATH`
-- [`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk): `cargo install cargo-ndk --locked`
+- [`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk): install it from its repository, because version 4.1.2 does not support the NDK this project uses:
+  ```sh
+  cargo install --locked cargo-ndk --git https://github.com/bbqsrc/cargo-ndk --rev 8cffdefbc9fc29b15ef50390b73258032b26734b
+  ```
 - [`mold`](https://github.com/rui314/mold), the linker, and `libclang`, which generates bindings. On Ubuntu: `sudo apt install mold libclang-dev`
 - To test on a headset: `adb`, [PowerShell](https://github.com/PowerShell/PowerShell) (`pwsh`), and [a modded copy of the game](https://bsmg.wiki/quest-modding.html)
 
@@ -78,6 +81,7 @@ While developing:
 | Command | What it does |
 | --- | --- |
 | `cargo check` | Checks the code on your PC, without the NDK |
+| `cargo test` | Tests the rules of the settings on your PC |
 | `qpm2 s dev` | Debug build, in `build/debug/arm64-v8a` |
 | `qpm2 s copy` | Debug build, copies it to the headset, restarts the game and saves the device log to `log.log` until you stop it |
 | `qpm2 s ndk-stack` | Turns the addresses of a native crash in `log.log` into file names and line numbers |
@@ -89,9 +93,12 @@ While developing:
 | Path | What it is for |
 | --- | --- |
 | `src/lib.rs` | Entry points that the mod loader calls |
-| `src/config.rs` | Reads and writes the config file |
+| `src/config.rs` | The settings, their rules, and the config file |
+| `src/scores.rs` | Turns score submission on and off |
+| `src/ui.rs` | Connects the menus to the settings |
 | `src/hooks/` | The hooks, one file per topic |
-| `cpp/` | Unfinished settings menu, built only with the `ui` feature |
+| `cpp/scores.cpp` | Calls MetaCore, which has only a C++ API |
+| `cpp/ui.cpp` | The menus, built with BSML |
 | `build.rs` | Restores the QPM packages, links them and compiles `cpp/` |
 | `Cargo.toml` | Rust dependencies, and the game classes the mod uses |
 | `qpm2.json` | Native dependencies, NDK version, scripts and packaging |
@@ -108,7 +115,7 @@ Commit both lock files, `Cargo.lock` and `qpm2.shared.json`, so that everyone bu
 | [`quest_hook`](https://github.com/QuestPackageManager/quest-hook-rs) | The `#[hook]` macro, and safe access to IL2CPP, the runtime the game's C# code runs on |
 | [`bs_cordl`](https://github.com/QuestPackageManager/bs-cordl-rust) | Generated bindings for the game's classes |
 | [`scotland2_rs`](https://github.com/QuestPackageManager/scotland2_rs) | Types for the mod loader, Scotland2 |
-| [`paper2_tracing`](https://github.com/Fernthedev/paperlog) | Sends [`tracing`](https://docs.rs/tracing) logs to Paper, the logger that Quest mods share |
+| [`paper2_log`](https://github.com/Fernthedev/paperlog) | Sends [`log`](https://docs.rs/log) messages to Paper, the logger that Quest mods share |
 | `quest_build_helper` | Helpers for `build.rs`, from the `quest_hook` repository |
 
 `quest_hook` installs hooks with [Flamingo](https://github.com/QuestPackageManager/Flamingo), through [`flamingo_rs`](https://github.com/QuestPackageManager/flamingo_rs). C++ mods use Flamingo too, so several mods can hook the same method.
@@ -120,7 +127,7 @@ Commit both lock files, `Cargo.lock` and `qpm2.shared.json`, so that everyone bu
 The mod is a shared library (`crate-type = ["cdylib"]`). Scotland2 finds its functions by name, so each is `extern "C"` and `#[unsafe(no_mangle)]`. This mod has two, in `src/lib.rs`, and the loader calls one after the other once Unity is ready:
 
 1. **`setup`** gives the loader the mod's id and version. It also starts logging, and logs panics with a backtrace. Do not use the game's classes yet.
-2. **`late_load`** loads the config and installs the hooks.
+2. **`late_load`** loads the config, installs the hooks, sets score submission and adds the menus.
 
 This is a *late mod*, listed under `lateModFiles` in `mod.template.json`, which suits most mods. If yours must run before Unity starts, list it under `modFiles` instead. It is then loaded when the app starts, and can also have a `load` function. In that case, change `mods` to `early_mods` in `scripts/copy.ps1`, or the game loads both copies.
 
@@ -181,14 +188,30 @@ The mod creates it with the default values. It reads the file again when the gam
 
 Hooks share the config through `CONFIG`, a `Mutex`. Don't lock it twice in the same call, including through a function you call, or the game freezes.
 
+### Score submission
+
+Some settings make the game easier or change the map, so they must not count on the leaderboards. `Config::disables_scores` decides which, and `src/scores.rs` tells [MetaCore](https://github.com/Metalit/MetaCoreBS), which lets several mods turn score submission off without getting in each other's way. The mod does this when it loads and whenever the config changes.
+
+This is always built, even without the menus. If your mod gives players an advantage, do the same.
+
+### Menus
+
+BSML is a C++ library, so [its menus][wiki-bsml] are written in C++, in `cpp/ui.cpp`. They hold no settings of their own:
+
+1. The player changes a setting, and C++ calls an `extern "C"` function in `src/ui.rs`.
+2. Rust applies the rules, saves the file and updates score submission.
+3. C++ reads the settings again, because one can change another. Unicorn Mode turns on Single Colour, for example.
+
+`build.rs` compiles `cpp/` with the include paths and flags of the QPM packages. To build without the menus, turn off the `ui` feature with `--no-default-features`.
+
 ### Logging
 
-Use the `tracing` macros: `info!`, `warn!`, `error!`. To see the logs:
+Use the `log` macros: `debug!`, `info!`, `warn!`, `error!`. To see the logs:
 
 - Live: `adb logcat -s DarthMaul`
 - On the headset: `/sdcard/ModData/com.beatgames.beatsaber/logs2/`
 
-The name comes from `init_paper_tracing` in `src/lib.rs`.
+The name and the lowest level to log are set in `setup`, in `src/lib.rs`.
 
 ## Add a hook
 
@@ -223,8 +246,8 @@ Copy this repository, then replace its names:
 Then:
 
 1. Delete the hooks and config you don't need, and their `bs_cordl` features.
-2. If you don't need C++, delete `cpp/`, the `ui` feature, and `build_cpp` in `build.rs`.
-3. Remove unused packages from `qpm2.json`. Without the C++ menu, those are `bsml`, `custom-types` and `metacore-bs`. Players must otherwise install them for nothing.
+2. If you don't need menus, delete `cpp/ui.cpp`, `src/ui.rs` and the `ui` feature. If your mod never affects scores, delete `cpp/scores.cpp` and `src/scores.rs` too, and `build_cpp` in `build.rs` once no C++ is left.
+3. Remove unused packages from `qpm2.json`: `bsml` and `custom-types` are for the menus, `metacore-bs` for score submission. Players must otherwise install them for nothing.
 4. Run `qpm2 restore`, then `qpm2 qmod zip`.
 
 `"qmod"` in `qpm2.json` says whether players need a package: `required`, `optional` or `none`. Packages you only need to build go in `devDependencies`.
@@ -253,8 +276,7 @@ To speed up builds, see the Rust Performance Book on the [Cranelift backend](htt
 ## Going further
 
 - **Async code or Zenject:** use [`lapiz_rs`](https://github.com/bsq-ports/lapiz_rs). It runs async Rust on Unity's main thread, and its affinity hooks exist only as long as a Zenject container. This mod needs neither.
-- **User interfaces:** BSML is a C++ library, so [its menus][wiki-bsml] are written in C++ and call Rust through `extern "C"` functions. `cpp/` shows how to build and connect the two. It compiles with `--features ui`, but the menu does not work yet.
-- **Working with other mods:** the guide describes [mod APIs][wiki-apis]. In Rust, export `extern "C"` functions, as `src/config.rs` does for the C++ menu.
+- **Working with other mods:** the guide describes [mod APIs][wiki-apis]. In Rust, export `extern "C"` functions, as `src/ui.rs` does for the menus.
 - **A larger mod:** [SongCore](https://github.com/raineaeternal/Quest-SongCore) is moving to Rust, with `lapiz_rs` and a C++ interface.
 
 ## Credits

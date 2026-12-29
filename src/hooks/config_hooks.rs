@@ -1,9 +1,13 @@
 use bs_cordl::GlobalNamespace::GameplaySetupViewController;
+use log::{debug, error};
 use quest_hook::hook;
-use tracing::{error, info};
 
-use crate::config::{CONFIG, Config};
+use crate::{
+    config::{CONFIG, Config},
+    scores,
+};
 
+/// Reads the config file again, so that it can be edited while the game runs
 #[allow(non_snake_case)]
 #[hook(GameplaySetupViewController::RefreshContent)]
 fn GameplaySetupViewController_RefreshContent(this: &mut GameplaySetupViewController) {
@@ -15,12 +19,9 @@ fn GameplaySetupViewController_RefreshContent(this: &mut GameplaySetupViewContro
         Err(e) => error!("Failed to read config, keeping the current settings: {e:#}"),
     }
 
-    info!("Darth maul config: {:#?}", CONFIG.lock().unwrap());
+    debug!("Config: {:#?}", CONFIG.lock().unwrap());
 
-    #[cfg(feature = "ui")]
-    unsafe {
-        crate::darth_maul_invoke_GameplaySetupViewController_RefreshContent(this.into());
-    };
+    scores::update_submission();
 }
 
 pub fn install_hooks() {

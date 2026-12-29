@@ -11,12 +11,9 @@ rust-version = "1.90"
 crate-type = ["cdylib"]
 
 [features]
-default = ["paper2"]
-paper2 = ["dep:paper2_tracing", "cpp"]
-# Enable UI features (C++ code)
-ui = ["cpp"]
-# whether to compile the C++ code and link the extern libs
-cpp = ["dep:cc", "dep:serde_json"]
+default = ["ui"]
+# The menus, in cpp/ui.cpp
+ui = []
 
 [profile.release]
 opt-level = 3
@@ -34,20 +31,21 @@ codegen-backend = "cranelift"
 # split-debuginfo = "packed"
 
 [target.'cfg(target_os = "android")'.dependencies]
-paper2_tracing = { git = "https://github.com/Fernthedev/paperlog.git", tag = "v4.9.0", package = "paper2_tracing", optional = true }
+paper2_log = { git = "https://github.com/Fernthedev/paperlog.git", tag = "v4.9.0" }
 
 [dependencies]
-scotland2_rs = { git = "https://github.com/QuestPackageManager/scotland2_rs.git", tag = "v0.2.7" }
+# Only for its types, so without linking the mod loader
+scotland2_rs = { git = "https://github.com/QuestPackageManager/scotland2_rs.git", tag = "v0.2.7", default-features = false }
 # Written the way bs_cordl writes it, so that both use the same copy of libil2cpp.
 # `flamingo` hooks on the Quest, `retour` is for `cargo check` on a PC.
 quest_hook = { git = "https://github.com/QuestPackageManager/quest-hook-rs.git", default-features = false, features = [
     "il2cpp_v39",
-    "util",
     "cache",
     "flamingo",
     "retour",
 ] }
-tracing = "0.1"
+# The logging macros. `paper2_log` sends them to Paper on the Quest.
+log = "0.4"
 bs_cordl = { git = "https://github.com/QuestPackageManager/bs-cordl-rust.git", tag = "v4700.4.0", features = [
     "derive_Clone",
     "derive_Copy",
@@ -74,6 +72,6 @@ serde_json = "1.0"
 anyhow = { version = "1.0", features = ["backtrace"] }
 
 [build-dependencies]
-cc = { version = "1.2", features = ["parallel"], optional = true }
-serde_json = { version = "1.0", optional = true }
+cc = { version = "1.2", features = ["parallel"] }
+serde_json = "1.0"
 quest_build_helper = { git = "https://github.com/QuestPackageManager/quest-hook-rs.git", package = "quest_build_helper" }

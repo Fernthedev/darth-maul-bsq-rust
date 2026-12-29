@@ -1,10 +1,19 @@
 use bs_cordl::GlobalNamespace::{
-    BeatmapObjectSpawnController, NoteData, NoteData_GameplayType, NoteData_ScoringType,
+    BeatmapObjectSpawnController, ColorType, NoteData, NoteData_GameplayType, NoteData_ScoringType,
     NoteLineLayer, SliderData, SliderData_Type,
 };
 use quest_hook::{hook, libil2cpp::Gc};
 
-use crate::config::CONFIG;
+use crate::{config::CONFIG, hooks::user_info_hooks::LEFT_HANDED};
+
+/// The colour of the saber that the one saber play style takes away
+fn hidden_saber_colour() -> ColorType {
+    if *LEFT_HANDED.lock().unwrap() {
+        ColorType::ColorB
+    } else {
+        ColorType::ColorA
+    }
+}
 
 #[allow(non_snake_case)]
 #[hook(BeatmapObjectSpawnController::HandleNoteDataCallback)]
@@ -14,18 +23,14 @@ fn BeatmapObjectSpawnController_HandleNoteDataCallback(
 ) {
     let config = CONFIG.lock().unwrap();
 
-    if config.one_colour {
-        if config.one_saber {
-            let to_check_for = config.main_hand;
-
-            if note_data.get_colorType().unwrap() == to_check_for {
-                return;
-            }
-        } else {
-            note_data
-                .set_colorType(bs_cordl::GlobalNamespace::ColorType::ColorB)
-                .expect("Failed to set color type");
+    if config.one_saber {
+        if note_data.get_colorType().unwrap() == hidden_saber_colour() {
+            return;
         }
+    } else if config.one_colour {
+        note_data
+            .set_colorType(ColorType::ColorB)
+            .expect("Failed to set color type");
     }
 
     if config.ignore_burst_sliders {
@@ -81,28 +86,27 @@ fn BeatmapObjectSpawnController_HandleSliderDataCallback(
     mut slider_note_data: Gc<SliderData>,
 ) {
     let config = CONFIG.lock().unwrap();
-    if config.one_colour {
-        if config.one_saber {
-            let to_check_for = config.main_hand;
-            if slider_note_data.get_colorType().unwrap() == to_check_for {
-                return;
-            }
-        } else {
-            slider_note_data
-                .set_colorType(bs_cordl::GlobalNamespace::ColorType::ColorB)
-                .expect("Failed to set color type");
+    if config.one_saber {
+        if slider_note_data.get_colorType().unwrap() == hidden_saber_colour() {
+            return;
         }
+    } else if config.one_colour {
+        slider_note_data
+            .set_colorType(ColorType::ColorB)
+            .expect("Failed to set color type");
     }
 
     if config.ignore_burst_sliders
-        && slider_note_data.get_sliderType().unwrap() == SliderData_Type::Burst {
-            return;
-        }
+        && slider_note_data.get_sliderType().unwrap() == SliderData_Type::Burst
+    {
+        return;
+    }
 
     if config.ignore_arc_sliders
-        && slider_note_data.get_sliderType().unwrap() == SliderData_Type::Normal {
-            return;
-        }
+        && slider_note_data.get_sliderType().unwrap() == SliderData_Type::Normal
+    {
+        return;
+    }
 
     BeatmapObjectSpawnController_HandleSliderDataCallback.original(this, slider_note_data);
 }

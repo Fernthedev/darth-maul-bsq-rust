@@ -14,10 +14,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     linker::setup_linker_defaults();
 
-    #[cfg(feature = "cpp")]
-    {
-        // TODO: this links all libs in the extern libs folder, which may not be desired if UI is not used
+    // the libraries are for the Quest
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+        // only the ones the mod uses end up as its dependencies
         linker::linker_flags(&lib_path);
+
         build_cpp(&qpm_out)?;
     }
 
@@ -51,23 +52,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Compiles the C++ UI with the include paths and flags of the restored
+/// Compiles the C++ code with the include paths and flags of the restored
 /// packages, which qpm2 writes to `toolchain.json`.
-#[cfg(feature = "cpp")]
 fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
-    // only compile in android linux AARCH64
-    let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    let target_arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-    let quest = target_os == "android" && target_arch == "aarch64";
-    if !quest {
-        return Ok(());
-    }
-
-    // only compile if the ui feature is enabled
-    if !cfg!(feature = "ui") {
-        return Ok(());
-    }
-
     let toolchain: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(qpm_dir.join("toolchain.json"))?)?;
     let options = &toolchain["compileOptions"];
@@ -80,12 +67,6 @@ fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>
             .collect()
     };
 
-    let files = [
-        "cpp/quest_compat.cpp",
-        "cpp/ModifiersUI.cpp",
-        "cpp/EnhancedPlayFlowCoordinator.cpp",
-        "cpp/EnhancedPlaySettingsViewController.cpp",
-    ];
     println!("cargo:rerun-if-changed=cpp");
 
     let mut build = cc::Build::new();
@@ -96,8 +77,11 @@ fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>
         .warnings(false)
         // linker::setup_linker_defaults links libc++
         .cpp_link_stdlib(None)
-        .files(files)
+        .file("cpp/scores.cpp")
         .include(qpm_dir.join("extern/includes"));
+    if cfg!(feature = "ui") {
+        build.file("cpp/ui.cpp");
+    }
     for path in strings(&options["includePaths"]) {
         build.include(qpm_dir.join(path));
     }
@@ -111,6 +95,10 @@ fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>
         .flag("-frtti")
         .flag("-fexceptions")
         .define("QUEST", None)
-        .compile("quest_compat");
+        .define(
+            "MOD_ID",
+            format!("\"{}\"", env::var("CARGO_PKG_NAME")?).as_str(),
+        )
+        .compile("darth_maul_cpp");
     Ok(())
 }

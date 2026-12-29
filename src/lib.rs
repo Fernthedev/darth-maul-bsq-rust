@@ -1,22 +1,15 @@
+use std::{backtrace::Backtrace, panic::PanicHookInfo};
+
+use log::{error, info};
 use scotland2_rs::{ModInfo, scotland2_raw::CModInfo};
-use tracing::info;
 
 use crate::config::Config;
 
 pub mod config;
 pub mod hooks;
-
+mod scores;
 #[cfg(feature = "ui")]
-#[link(name = "quest_compat", kind = "static")]
-unsafe extern "C" {
-    fn darth_maul_cpp_init();
-
-    pub fn darth_maul_invoke_GameplaySetupViewController_RefreshContent(
-        this: quest_hook::libil2cpp::Gc<
-            bs_cordl::GlobalNamespace::GameplaySetupViewController,
-        >,
-    );
-}
+mod ui;
 
 /// Same as `id` and `version` in qpm2.json
 pub static MOD_ID: &str = env!("CARGO_PKG_NAME");
@@ -32,17 +25,21 @@ extern "C" fn setup(modinfo: &mut CModInfo) {
     }
     .into();
 
-    // setup quest-hook
-    // which will setup tracing and panic logging
-    // quest_hook::setup("DarthMaul");
+    // Paper only exists on the Quest
+    #[cfg(target_os = "android")]
+    paper2_log::Paper2Logger::init_with_max_level(
+        log::LevelFilter::Debug,
+        Some("DarthMaul".to_owned()),
+    )
+    .expect("Failed to init paper logging");
 
-    #[cfg(all(target_os = "android", feature = "paper2"))]
-    {
-        use paper2_tracing::init_paper_tracing;
-        init_paper_tracing(Some("DarthMaul".to_owned())).expect("Failed to init paper tracing");
-    }
+    std::panic::set_hook(Box::new(log_panic));
+}
 
-    std::panic::set_hook(quest_hook::panic_hook(true, true));
+/// Logs a panic with a backtrace. The game closes right after it.
+fn log_panic(info: &PanicHookInfo<'_>) {
+    error!("{info}\n{}", Backtrace::force_capture());
+    log::logger().flush();
 }
 
 #[unsafe(no_mangle)]
@@ -50,16 +47,16 @@ extern "C" fn late_load() {
     info!("Darth Maul mod loading");
 
     info!("Load config from disk {}", Config::config_path().display());
-    let _config = config::CONFIG.lock().unwrap();
+    let _ = &*config::CONFIG;
 
     info!("Installing hooks");
 
     hooks::install_hooks();
 
+    scores::update_submission();
+
     #[cfg(feature = "ui")]
-    unsafe {
-        darth_maul_cpp_init()
-    };
+    ui::init();
 
     info!("Darth Maul mod finished loading");
 }

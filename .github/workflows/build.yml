@@ -23,7 +23,8 @@ jobs:
         run: |
           # installs what rust-toolchain.toml asks for
           rustup toolchain install
-          cargo install --locked cargo-ndk
+          # cargo-ndk 4.1.2 does not support NDK r30. Use a release once there is a newer one
+          cargo install --locked cargo-ndk --git https://github.com/bbqsrc/cargo-ndk --rev 8cffdefbc9fc29b15ef50390b73258032b26734b
 
       - name: Cache cargo registry
         uses: actions/cache@v3
