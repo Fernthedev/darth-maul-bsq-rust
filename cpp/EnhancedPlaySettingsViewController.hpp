@@ -1,14 +1,16 @@
 #pragma once
 
+// custom-types/coroutine.hpp needs it
+#include <exception>
+
 #include "HMUI/ViewController.hpp"
-#include "custom-types/shared/coroutine.hpp"
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/coroutine.hpp"
+#include "custom-types/macros.hpp"
 
 DECLARE_CLASS_CODEGEN(EnhancedPlay::UI, EnhancedPlaySettingsViewController,
                       HMUI::ViewController) {
-  DECLARE_OVERRIDE_METHOD(void, DidActivate,
-                          il2cpp_utils::FindMethodUnsafe(
-                              "HMUI", "ViewController", "DidActivate", 3),
+  DECLARE_OVERRIDE_METHOD_MATCH(void, DidActivate,
+                                &HMUI::ViewController::DidActivate,
                           bool firstActivation, bool addedToHierarchy,
                           bool screenSystemEnabling);
 };

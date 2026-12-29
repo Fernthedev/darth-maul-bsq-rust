@@ -1,5 +1,3 @@
-#![feature(box_patterns, extend_one)]
-
 use scotland2_rs::{ModInfo, scotland2_raw::CModInfo};
 use tracing::info;
 
@@ -14,18 +12,22 @@ unsafe extern "C" {
     fn darth_maul_cpp_init();
 
     pub fn darth_maul_invoke_GameplaySetupViewController_RefreshContent(
-        this: Gc<GlobalNamespace::GameplaySetupViewController>,
+        this: quest_hook::libil2cpp::Gc<
+            bs_cordl::GlobalNamespace::GameplaySetupViewController,
+        >,
     );
 }
 
-pub static MOD_ID: &str = "darth_maul";
+/// Same as `id` and `version` in qpm2.json
+pub static MOD_ID: &str = env!("CARGO_PKG_NAME");
+pub static VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[unsafe(no_mangle)]
 extern "C" fn setup(modinfo: &mut CModInfo) {
     *modinfo = ModInfo {
         // we have to let the string leak, because the CString is dropped at the end of the function
         id: MOD_ID.to_string(),
-        version: "1.0.0".to_owned(),
+        version: VERSION.to_owned(),
         version_long: 1,
     }
     .into();

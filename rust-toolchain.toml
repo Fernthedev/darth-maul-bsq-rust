@@ -1,2 +1,5 @@
 [toolchain]
-channel = "nightly"
+# quest-hook-rs and bs_cordl use unstable features; match their pin.
+channel = "nightly-2026-08-13"
+components = ["rustc-codegen-cranelift-preview"]
+targets = ["aarch64-linux-android"]

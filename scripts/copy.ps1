@@ -1,7 +1,7 @@
 if (Get-Command sccache -ErrorAction SilentlyContinue){
     $ENV:RUSTC_WRAPPER="sccache"
 }
-& qpm s dev
+& qpm2 s dev
 & adb push ./build/debug/arm64-v8a/libdarth_maul_rust.so /sdcard/ModData/com.beatgames.beatsaber/Modloader/mods/libdarth_maul_rust.so
 
 & adb shell am force-stop com.beatgames.beatsaber

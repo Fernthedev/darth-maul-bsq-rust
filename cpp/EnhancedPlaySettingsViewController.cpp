@@ -1,8 +1,8 @@
 #include "EnhancedPlaySettingsViewController.hpp"
 #include "quest_compat.hpp"
 
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/BSML.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "bsml/BSML.hpp"
 
 DEFINE_TYPE(EnhancedPlay::UI, EnhancedPlaySettingsViewController);
 

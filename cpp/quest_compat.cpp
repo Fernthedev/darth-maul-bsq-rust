@@ -1,8 +1,11 @@
-#include "metacore/shared/game.hpp"
+// custom-types/coroutine.hpp needs it
+#include <exception>
 
-#include "custom-types/shared/register.hpp"
+#include "metacore-bs/game.hpp"
 
-#include "bsml/shared/BSML.hpp"
+#include "custom-types/register.hpp"
+
+#include "bsml/BSML.hpp"
 
 #include "EnhancedPlayFlowCoordinator.hpp"
 #include "EnhancedPlaySettingsViewController.hpp"
@@ -11,7 +14,7 @@
 
 extern "C" {
 void darth_maul_set_score_submission(bool enabled) {
-  MetaCore::Game ::SetScoreSubmission("darth_maul", enabled);
+  MetaCore::Game ::SetScoreSubmission(MOD_ID, enabled);
 }
 
 bool darth_maul_get_score_submission() {

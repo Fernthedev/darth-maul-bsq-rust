@@ -1,16 +1,18 @@
 {
   "_QPVersion": "1.1.0",
-  "name": "${mod_name}",
+  "name": "Darth Maul Rust",
   "id": "${mod_id}",
   "modloader": "Scotland2",
   "author": "---",
   "version": "${version}",
+  "packageId": "${game_id}",
+  "packageVersion": "${game_version}",
   "description": "${mod_id}, version ${version}!",
   "dependencies": [],
-  "modFiles": [
-    "${binary}"
+  "modFiles": [],
+  "lateModFiles": [
+    "libdarth_maul_rust.so"
   ],
-  "lateModFiles": [],
   "libraryFiles": [],
   "fileCopies": [],
   "copyExtensions": []

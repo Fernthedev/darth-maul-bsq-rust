@@ -85,9 +85,9 @@ checksum = "812e12b5285cc515a9c72a5c1d3b6d46a19dac5acfef5265968c166106e31dd3"
 [[package]]
 name = "bs_cordl"
 version = "0.1.0"
-source = "git+https://github.com/QuestPackageManager/bs-cordl-rust.git#b51fec25c912a523226faa8c4edd19224f22cf67"
+source = "git+https://github.com/QuestPackageManager/bs-cordl-rust.git?tag=v4700.4.0#35d022cce759b9f704dac62c94373423902a7142"
 dependencies = [
- "quest_hook",
+ "libil2cpp",
 ]
 
 [[package]]
@@ -136,7 +136,7 @@ dependencies = [
  "bs_cordl",
  "cc",
  "paper2_tracing",
- "quest_build_helper",
+ "quest_build_helper 0.1.0 (git+https://github.com/QuestPackageManager/quest-hook-rs.git)",
  "quest_hook",
  "scotland2_rs",
  "serde",
@@ -155,6 +155,15 @@ name = "find-msvc-tools"
 version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8591b0bcc8a98a64310a2fae1bb3e9b8564dd10e381e6e28010fde8e8e8568db"
+
+[[package]]
+name = "flamingo_rs"
+version = "1.2.1"
+source = "git+https://github.com/QuestPackageManager/flamingo_rs.git#6692544667a701fb3b6b8ff20754c24525592a84"
+dependencies = [
+ "bindgen",
+ "cc",
+]
 
 [[package]]
 name = "generic-array"
@@ -197,22 +206,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hook_backend"
+version = "0.1.0"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git#116bc5465f3ea9f447f68d71827dab6920d75906"
+dependencies = [
+ "cc",
+ "cfg-if",
+ "flamingo_rs",
+ "retour",
+]
+
+[[package]]
 name = "iced-x86"
 version = "1.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7c447cff8c7f384a7d4f741cfcff32f75f3ad02b406432e8d6c878d56b1edf6b"
 dependencies = [
  "lazy_static",
-]
-
-[[package]]
-name = "inline_hook"
-version = "0.1.0"
-source = "git+https://github.com/Fernthedev/quest-hook-rs.git?branch=cordl-fixes#ca0c8d5ec7d4ee604daa99df475665fc9b20df8d"
-dependencies = [
- "cc",
- "cfg-if",
- "retour",
 ]
 
 [[package]]
@@ -261,11 +271,12 @@ checksum = "bcc35a38544a891a5f7c865aca548a982ccb3b8650a5b06d0fd33a10283c56fc"
 [[package]]
 name = "libil2cpp"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/quest-hook-rs.git?branch=cordl-fixes#ca0c8d5ec7d4ee604daa99df475665fc9b20df8d"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git#116bc5465f3ea9f447f68d71827dab6920d75906"
 dependencies = [
  "bindgen",
  "libloading 0.9.0",
  "paste",
+ "quest_build_helper 0.1.0 (git+https://github.com/QuestPackageManager/quest-hook-rs.git)",
  "quest_hook_proc_macros",
  "thiserror",
 ]
@@ -391,7 +402,7 @@ checksum = "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
 [[package]]
 name = "paper2_ffi"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/paperlog.git#4f6908c5b951c60619d6c3f27c4d41f7e5a61471"
+source = "git+https://github.com/Fernthedev/paperlog.git?tag=v4.9.0#029a66ccd49ec1c0aae022176c14039a2984d90a"
 dependencies = [
  "bindgen",
 ]
@@ -399,7 +410,7 @@ dependencies = [
 [[package]]
 name = "paper2_tracing"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/paperlog.git#4f6908c5b951c60619d6c3f27c4d41f7e5a61471"
+source = "git+https://github.com/Fernthedev/paperlog.git?tag=v4.9.0#029a66ccd49ec1c0aae022176c14039a2984d90a"
 dependencies = [
  "paper2_ffi",
  "tracing",
@@ -454,18 +465,28 @@ dependencies = [
 [[package]]
 name = "quest_build_helper"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/quest-hook-rs.git?branch=cordl-fixes#ca0c8d5ec7d4ee604daa99df475665fc9b20df8d"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git?branch=master#116bc5465f3ea9f447f68d71827dab6920d75906"
 dependencies = [
  "cc",
+ "serde_json",
+]
+
+[[package]]
+name = "quest_build_helper"
+version = "0.1.0"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git#116bc5465f3ea9f447f68d71827dab6920d75906"
+dependencies = [
+ "cc",
+ "serde_json",
 ]
 
 [[package]]
 name = "quest_hook"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/quest-hook-rs.git?branch=cordl-fixes#ca0c8d5ec7d4ee604daa99df475665fc9b20df8d"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git#116bc5465f3ea9f447f68d71827dab6920d75906"
 dependencies = [
  "cfg-if",
- "inline_hook",
+ "hook_backend",
  "libil2cpp",
  "paranoid-android",
  "quest_hook_proc_macros",
@@ -478,7 +499,7 @@ dependencies = [
 [[package]]
 name = "quest_hook_proc_macros"
 version = "0.1.0"
-source = "git+https://github.com/Fernthedev/quest-hook-rs.git?branch=cordl-fixes#ca0c8d5ec7d4ee604daa99df475665fc9b20df8d"
+source = "git+https://github.com/QuestPackageManager/quest-hook-rs.git#116bc5465f3ea9f447f68d71827dab6920d75906"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -544,8 +565,9 @@ dependencies = [
 
 [[package]]
 name = "retour"
-version = "0.4.0-alpha.3"
-source = "git+https://github.com/workingjubilee/hpmason-retour-rs.git?branch=fix-retour-for-unsupported-fn-ptr-calling-conventions#a8264a29558619ae894ca6e50854a002490190a4"
+version = "0.4.0-alpha.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ead4bc8e12d553ff70769c5f5c21f5f4f0e73c0018068a6bb5a3d7d3b9e57ec7"
 dependencies = [
  "cfg-if",
  "generic-array",
@@ -572,10 +594,10 @@ checksum = "357703d41365b4b27c590e3ed91eabb1b663f07c4c084095e60cbed4362dff0d"
 [[package]]
 name = "scotland2_rs"
 version = "0.1.0"
-source = "git+https://github.com/QuestPackageManager/scotland2_rs.git#0d701bb2034461db421aea7ec57a2388a753d558"
+source = "git+https://github.com/QuestPackageManager/scotland2_rs.git?tag=v0.2.7#a3b22e8127baa52645ca9f3439be2d012eb14672"
 dependencies = [
  "bindgen",
- "quest_build_helper",
+ "quest_build_helper 0.1.0 (git+https://github.com/QuestPackageManager/quest-hook-rs.git?branch=master)",
 ]
 
 [[package]]

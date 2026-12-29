@@ -4,6 +4,7 @@ cargo-features = ["codegen-backend"]
 name = "darth_maul_rust"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 rust-version = "1.90"
 
 [lib]
@@ -15,7 +16,7 @@ paper2 = ["dep:paper2_tracing", "cpp"]
 # Enable UI features (C++ code)
 ui = ["cpp"]
 # whether to compile the C++ code and link the extern libs
-cpp = ["dep:cc"]
+cpp = ["dep:cc", "dep:serde_json"]
 
 [profile.release]
 opt-level = 3
@@ -33,43 +34,46 @@ codegen-backend = "cranelift"
 # split-debuginfo = "packed"
 
 [target.'cfg(target_os = "android")'.dependencies]
-paper2_tracing = { git = "https://github.com/Fernthedev/paperlog.git", package = "paper2_tracing", optional = true }
+paper2_tracing = { git = "https://github.com/Fernthedev/paperlog.git", tag = "v4.9.0", package = "paper2_tracing", optional = true }
 
 [dependencies]
-scotland2_rs = { git = "https://github.com/QuestPackageManager/scotland2_rs.git" }
-quest_hook = { git = "https://github.com/Fernthedev/quest-hook-rs.git", features = [
-    "il2cpp_v31",
-], branch = "cordl-fixes" }
-# quest_hook = { path = "../quest-hook-rs", features = ["il2cpp_v31"]}
-tracing = "*"
-# bs_cordl = { path = "./codegen-rs", features = [
-bs_cordl = { git = "https://github.com/QuestPackageManager/bs-cordl-rust.git", features = [
-    "UnityEngine+GameObject",
-    "UnityEngine+Color",
+scotland2_rs = { git = "https://github.com/QuestPackageManager/scotland2_rs.git", tag = "v0.2.7" }
+# Written the way bs_cordl writes it, so that both use the same copy of libil2cpp.
+# `flamingo` hooks on the Quest, `retour` is for `cargo check` on a PC.
+quest_hook = { git = "https://github.com/QuestPackageManager/quest-hook-rs.git", default-features = false, features = [
+    "il2cpp_v39",
+    "util",
+    "cache",
+    "flamingo",
+    "retour",
+] }
+tracing = "0.1"
+bs_cordl = { git = "https://github.com/QuestPackageManager/bs-cordl-rust.git", tag = "v4700.4.0", features = [
+    "derive_Clone",
+    "derive_Copy",
+    "derive_Debug",
+    "derive_Default",
+    "derive_PartialEq",
     "BeatmapObjectSpawnController",
+    "BeatSaber+Haptics+HapticFeedbackManager",
+    "ColorManager",
+    "ColorScheme",
+    "GameplaySetupViewController",
+    "NoteBasicCutInfoHelper",
     "NoteData",
-    "SliderData",
-    "BeatmapDataItem",
+    "PlayerSpecificSettings",
     "PlayerTransforms",
     "SaberClashEffect",
-    "HapticFeedbackManager",
+    "SliderData",
     "StandardLevelGameplayManager",
-    "GameplaySetupViewController",
-    "StandardLevelScenesTransitionSetupDataSO",
-    "IReadonlyBeatmapData",
+    "StandardLevelScenesTransitionSetupData",
+    "UnityEngine+Transform",
 ] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 anyhow = { version = "1.0", features = ["backtrace"] }
 
-# https://github.com/Hpmason/retour-rs/issues/69
-[patch.crates-io]
-retour = { git = "https://github.com/workingjubilee/hpmason-retour-rs.git", branch = "fix-retour-for-unsupported-fn-ptr-calling-conventions" }
-
-# [patch."https://github.com/Fernthedev/quest-hook-rs.git"]
-# quest_hook = { path = "../quest-hook-rs" }
-
-
 [build-dependencies]
 cc = { version = "1.2", features = ["parallel"], optional = true }
-quest_build_helper = { git = "https://github.com/Fernthedev/quest-hook-rs.git", branch = "cordl-fixes", package = "quest_build_helper" }
+serde_json = { version = "1.0", optional = true }
+quest_build_helper = { git = "https://github.com/QuestPackageManager/quest-hook-rs.git", package = "quest_build_helper" }

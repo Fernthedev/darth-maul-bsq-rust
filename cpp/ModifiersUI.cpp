@@ -1,12 +1,13 @@
 #include <utility>
 
-#include "metacore/shared/game.hpp"
+#include "beatsaber-hook/safeptr.hpp"
+#include "metacore-bs/game.hpp"
 
 #include "quest_compat.hpp"
 
-#include "bsml/shared/BSML-Lite/Creation/Layout.hpp"
-#include "bsml/shared/BSML-Lite/Creation/Settings.hpp"
-#include "bsml/shared/BSML/Components/Settings/IncrementSetting.hpp"
+#include "bsml/BSML-Lite/Creation/Layout.hpp"
+#include "bsml/BSML-Lite/Creation/Settings.hpp"
+#include "bsml/BSML/Components/Settings/IncrementSetting.hpp"
 
 #include "GlobalNamespace/GameplayModifiersPanelController.hpp"
 #include "GlobalNamespace/GameplaySetupViewController.hpp"
@@ -19,8 +20,6 @@
 
 #include "UnityEngine/Vector3.hpp"
 
-#define MakeDelegate(DelegateType, varName) il2cpp_utils::MakeDelegate<DelegateType>(classof(DelegateType), varName))
-
 BSML::IncrementSetting *modifiersIncrementSetting;
 UnityEngine::UI::VerticalLayoutGroup *customModifierContainer;
 
@@ -28,14 +27,14 @@ UnityEngine::Transform *defaultModifiersView;
 
 UnityEngine::Color positiveColourValue;
 
-SafePtr<UnityEngine::UI::Toggle> DM1Button;
-SafePtr<UnityEngine::UI::Toggle> UCMButton;
-SafePtr<UnityEngine::UI::Toggle> OneSaber;
-SafePtr<UnityEngine::UI::Toggle> OneColour;
-SafePtr<UnityEngine::UI::Toggle> SwapTopBottomRow;
-SafePtr<UnityEngine::UI::Toggle> HalfNotes;
-SafePtr<UnityEngine::UI::Toggle> IgnoreChains;
-SafePtr<UnityEngine::UI::Toggle> IgnoreArcs;
+safe_ptr<UnityEngine::UI::Toggle *> DM1Button;
+safe_ptr<UnityEngine::UI::Toggle *> UCMButton;
+safe_ptr<UnityEngine::UI::Toggle *> OneSaber;
+safe_ptr<UnityEngine::UI::Toggle *> OneColour;
+safe_ptr<UnityEngine::UI::Toggle *> SwapTopBottomRow;
+safe_ptr<UnityEngine::UI::Toggle *> HalfNotes;
+safe_ptr<UnityEngine::UI::Toggle *> IgnoreChains;
+safe_ptr<UnityEngine::UI::Toggle *> IgnoreArcs;
 
 HMUI::ModalView *DarthMaulModal;
 

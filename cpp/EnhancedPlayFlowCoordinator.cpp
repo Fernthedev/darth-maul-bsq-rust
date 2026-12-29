@@ -1,9 +1,9 @@
 #include "EnhancedPlayFlowCoordinator.hpp"
 #include "EnhancedPlaySettingsViewController.hpp"
 
-#include "bsml/shared/BSML-Lite.hpp"
-#include "bsml/shared/BSML.hpp"
-#include "bsml/shared/Helpers/creation.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "bsml/BSML.hpp"
+#include "bsml/Helpers/creation.hpp"
 
 // #include "Utils/UIUtils.hpp"
 
@@ -26,7 +26,7 @@ void EnhancedPlayFlowCoordinator::DidActivate(bool firstActivation,
             BSML::Helpers::CreateViewController<
                 EnhancedPlaySettingsViewController *>());
 
-    SetTitle(il2cpp_utils::newcsstr("Enhanced Play Settings"),
+    SetTitle("Enhanced Play Settings",
              ViewController::AnimationType::Out);
     showBackButton = true;
 

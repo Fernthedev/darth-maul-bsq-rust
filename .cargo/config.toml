@@ -1,5 +1,7 @@
 [build]
-rustflags = ["-Z", "threads=8", "-Clink-arg=-fuse-ld=mold", "-Zthreads=8"]
+rustflags = ["-Zthreads=8", "-Clink-arg=-fuse-ld=mold"]
 
 [unstable]
 codegen-backend = true
+# bs_cordl asks for this, to only generate code for the bindings the mod calls.
+profile-hint-mostly-unused = true

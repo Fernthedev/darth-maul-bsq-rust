@@ -7,7 +7,7 @@ use quest_hook::{hook, libil2cpp::Gc};
 use crate::config::CONFIG;
 
 #[allow(non_snake_case)]
-#[hook("", "BeatmapObjectSpawnController", "HandleNoteDataCallback")]
+#[hook(BeatmapObjectSpawnController::HandleNoteDataCallback)]
 fn BeatmapObjectSpawnController_HandleNoteDataCallback(
     this: &mut BeatmapObjectSpawnController,
     mut note_data: Gc<NoteData>,
@@ -75,7 +75,7 @@ fn BeatmapObjectSpawnController_HandleNoteDataCallback(
 }
 
 #[allow(non_snake_case)]
-#[hook("", "BeatmapObjectSpawnController", "HandleSliderDataCallback")]
+#[hook(BeatmapObjectSpawnController::HandleSliderDataCallback)]
 fn BeatmapObjectSpawnController_HandleSliderDataCallback(
     this: &mut BeatmapObjectSpawnController,
     mut slider_note_data: Gc<SliderData>,

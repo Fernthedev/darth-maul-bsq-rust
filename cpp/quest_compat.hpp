@@ -1,7 +1,8 @@
 // implemented in C++
 #include <cstdint>
 
-#define MOD_ID "darth_maul"
+// same as MOD_ID in src/lib.rs
+#define MOD_ID "darth_maul_rust"
 
 // implemented in Rust
 extern "C" {

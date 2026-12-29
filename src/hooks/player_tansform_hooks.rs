@@ -1,5 +1,5 @@
 use bs_cordl::{
-    GlobalNamespace::{self, ColorType},
+    GlobalNamespace::{ColorType, PlayerTransforms},
     UnityEngine::{self, Vector3},
 };
 use quest_hook::hook;
@@ -7,9 +7,16 @@ use quest_hook::hook;
 use crate::{config::CONFIG, hooks::user_info_hooks::LEFT_HANDED};
 
 #[allow(non_snake_case)]
-#[hook("", "PlayerTransforms", "Update")]
-fn PlayerTransforms_Update(this: &mut GlobalNamespace::PlayerTransforms) {
-    
+#[hook(PlayerTransforms::Update)]
+fn PlayerTransforms_Update(this: &mut PlayerTransforms) {
+    move_hands(this);
+
+    // The game reads the head and hand transforms here, so it has to run after they are moved
+    PlayerTransforms_Update.original(this);
+}
+
+/// Moves the hand transforms for the enabled play style
+fn move_hands(this: &mut PlayerTransforms) {
     // Early return if either hand transform is missing
     if this._leftHandTransform.is_null() || this._rightHandTransform.is_null() {
         return;

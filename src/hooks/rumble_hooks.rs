@@ -1,16 +1,15 @@
 use bs_cordl::{
-    GlobalNamespace::{self, ColorType, HapticFeedbackManager},
-    Libraries::HM::HMLib,
-    UnityEngine::XR::{self, XRNode},
+    BeatSaber::Haptics::{HapticFeedbackManager, HapticPresetSO},
+    GlobalNamespace::{ColorType, SaberClashEffect},
+    UnityEngine::XR::XRNode,
 };
 use quest_hook::{hook, libil2cpp::Gc};
 
 use crate::{config::CONFIG, hooks::user_info_hooks::CURRENTLY_IN_LEVEL};
 
 #[allow(non_snake_case)]
-#[hook("", "SaberClashEffect", "LateUpdate")]
-
-fn SaberClashEffect_LateUpdate(this: &mut GlobalNamespace::SaberClashEffect) {
+#[hook(SaberClashEffect::LateUpdate)]
+fn SaberClashEffect_LateUpdate(this: &mut SaberClashEffect) {
     let config = CONFIG.lock().unwrap();
 
     if config.unicorn_mode || config.one_saber {
@@ -22,11 +21,11 @@ fn SaberClashEffect_LateUpdate(this: &mut GlobalNamespace::SaberClashEffect) {
 }
 
 #[allow(non_snake_case)]
-#[hook("", "HapticFeedbackManager", "PlayHapticFeedback")]
+#[hook(HapticFeedbackManager::PlayHapticFeedback)]
 fn HapticFeedbackController_PlayHapticFeedback(
     this: &mut HapticFeedbackManager,
-    mut node: XR::XRNode,
-    hapticPreset: Gc<HMLib::VR::HapticPresetSO>,
+    mut node: XRNode,
+    hapticPreset: Gc<HapticPresetSO>,
 ) {
     // ignore other nodes
     if node != XRNode::LeftHand && node != XRNode::RightHand {

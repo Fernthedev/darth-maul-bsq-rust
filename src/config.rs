@@ -3,8 +3,11 @@ use std::{ops::DerefMut, path::PathBuf, sync::LazyLock};
 use bs_cordl::GlobalNamespace::ColorType;
 use serde::{Deserialize, Serialize};
 
-use crate::MOD_ID;
 use std::sync::Mutex;
+use tracing::error;
+
+/// Not the mod id, so that settings from before the id changed still work
+const CONFIG_NAME: &str = "darth_maul";
 
 // Custom serde implementation for ColorType
 mod color_type_serde {
@@ -51,7 +54,10 @@ pub struct Config {
 }
 
 pub static CONFIG: LazyLock<Mutex<Config>> = LazyLock::new(|| {
-    let config = Config::read().unwrap_or_default();
+    let config = Config::read().unwrap_or_else(|e| {
+        error!("Failed to read config, using the defaults: {e:#}");
+        Config::default()
+    });
     Mutex::new(config)
 });
 
@@ -62,9 +68,8 @@ impl Config {
 
         // TODO: Use modloader function to get mod path
         let game_path = "com.beatgames.beatsaber"; // Beatsaber package name
-        let mod_id = MOD_ID;
 
-        format!("/sdcard/ModData/{game_path}/Configs/{mod_id}.json").into()
+        format!("/sdcard/ModData/{game_path}/Configs/{CONFIG_NAME}.json").into()
     }
 
     pub fn read() -> anyhow::Result<Self> {
@@ -84,6 +89,9 @@ impl Config {
 
     pub fn write(&self) -> anyhow::Result<()> {
         let path = Self::config_path();
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
 
         let file = std::fs::File::create(&path)?;
         let writer = std::io::BufWriter::new(file);
@@ -120,5 +128,7 @@ extern "C" fn darth_maul_get_config() -> Config {
 extern "C" fn darth_maul_save_config(config: *mut Config) {
     // let config = CONFIG.lock().unwrap();
     let config = unsafe { &mut *config };
-    config.write().expect("Failed to write config");
+    if let Err(e) = config.write() {
+        error!("Failed to write config: {e:#}");
+    }
 }
