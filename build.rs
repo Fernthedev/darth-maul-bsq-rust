@@ -80,7 +80,12 @@ fn build_cpp(qpm_dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>
         .file("cpp/scores.cpp")
         .include(qpm_dir.join("extern/includes"));
     if cfg!(feature = "ui") {
-        build.file("cpp/ui.cpp");
+        build.files([
+            "cpp/ui/GameplaySetupTab.cpp",
+            "cpp/ui/Menu.cpp",
+            "cpp/ui/SettingsMenu.cpp",
+            "cpp/ui/register.cpp",
+        ]);
     }
     for path in strings(&options["includePaths"]) {
         build.include(qpm_dir.join(path));

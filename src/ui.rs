@@ -1,4 +1,4 @@
-//! Connects the menus in `cpp/ui.cpp` to the config.
+//! Connects the menus in `cpp/ui/` to the config.
 
 use log::error;
 
@@ -7,7 +7,7 @@ use crate::{
     scores,
 };
 
-// implemented in cpp/ui.cpp
+// implemented in cpp/ui/register.cpp
 unsafe extern "C" {
     fn darth_maul_register_menus();
 }
@@ -29,7 +29,7 @@ fn change(f: impl FnOnce(&mut Config)) {
     scores::update_submission();
 }
 
-// Called from cpp/ui.cpp. Enums arrive as integers, because C++ could pass a
+// Called from cpp/ui/Menu.cpp. Enums arrive as integers, because C++ could pass a
 // value that the Rust enum doesn't have.
 
 #[unsafe(no_mangle)]

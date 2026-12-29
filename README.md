@@ -98,7 +98,7 @@ While developing:
 | `src/ui.rs` | Connects the menus to the settings |
 | `src/hooks/` | The hooks, one file per topic |
 | `cpp/scores.cpp` | Calls MetaCore, which has only a C++ API |
-| `cpp/ui.cpp` | The menus, built with BSML |
+| `cpp/ui/` | The menus, built with BSML, one file per menu |
 | `build.rs` | Restores the QPM packages, links them and compiles `cpp/` |
 | `Cargo.toml` | Rust dependencies, and the game classes the mod uses |
 | `qpm2.json` | Native dependencies, NDK version, scripts and packaging |
@@ -196,13 +196,15 @@ This is always built, even without the menus. If your mod gives players an advan
 
 ### Menus
 
-BSML is a C++ library, so [its menus][wiki-bsml] are written in C++, in `cpp/ui.cpp`. They hold no settings of their own:
+BSML is a C++ library, so [its menus][wiki-bsml] are written in C++, in `cpp/ui/`. `GameplaySetupTab.cpp` and `SettingsMenu.cpp` each hold one menu, and `Menu.cpp` has what they share. They hold no settings of their own:
 
 1. The player changes a setting, and C++ calls an `extern "C"` function in `src/ui.rs`.
 2. Rust applies the rules, saves the file and updates score submission.
 3. C++ reads the settings again, because one can change another. Unicorn Mode turns on Single Colour, for example.
 
-`build.rs` compiles `cpp/` with the include paths and flags of the QPM packages. To build without the menus, turn off the `ui` feature with `--no-default-features`.
+Many C++ mods have a flow coordinator and view controllers, each in its own file. A flow coordinator moves between several screens. These menus have one screen each, so BSML's callbacks are enough. For a menu with more screens, add those classes to `cpp/ui/` with [`custom-types`][wiki-custom-types].
+
+`build.rs` lists the C++ files, and compiles them with the include paths and flags of the QPM packages. To build without the menus, turn off the `ui` feature with `--no-default-features`.
 
 ### Logging
 
@@ -246,7 +248,7 @@ Copy this repository, then replace its names:
 Then:
 
 1. Delete the hooks and config you don't need, and their `bs_cordl` features.
-2. If you don't need menus, delete `cpp/ui.cpp`, `src/ui.rs` and the `ui` feature. If your mod never affects scores, delete `cpp/scores.cpp` and `src/scores.rs` too, and `build_cpp` in `build.rs` once no C++ is left.
+2. If you don't need menus, delete `cpp/ui/`, `src/ui.rs` and the `ui` feature. If your mod never affects scores, delete `cpp/scores.cpp` and `src/scores.rs` too, and `build_cpp` in `build.rs` once no C++ is left.
 3. Remove unused packages from `qpm2.json`: `bsml` and `custom-types` are for the menus, `metacore-bs` for score submission. Players must otherwise install them for nothing.
 4. Run `qpm2 restore`, then `qpm2 qmod zip`.
 

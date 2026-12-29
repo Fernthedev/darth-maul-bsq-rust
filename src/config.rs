@@ -63,7 +63,7 @@ pub enum PlayStyle {
 }
 
 impl PlayStyle {
-    // same order as PLAY_STYLES in cpp/ui.cpp
+    // same order as PLAY_STYLES in cpp/ui/Menu.cpp
     const ALL: [Self; 5] = [
         Self::Default,
         Self::DarthMaulOneHand,
@@ -91,7 +91,7 @@ pub enum Setting {
 }
 
 impl Setting {
-    // same order as Setting in cpp/ui.cpp
+    // same order as Setting in cpp/ui/Menu.hpp
     const ALL: [Self; 8] = [
         Self::SwapControllers,
         Self::OneColour,

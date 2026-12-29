@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 
 [features]
 default = ["ui"]
-# The menus, in cpp/ui.cpp
+# The menus, in cpp/ui/
 ui = []
 
 [profile.release]
