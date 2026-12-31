@@ -8,20 +8,6 @@ It targets **Beat Saber 1.47**. In the game, choose a play style in the **Enhanc
 
 **New to Quest modding?** Start with the [Quest modding guide][wiki-intro] on the BSMG wiki. It covers what every Quest mod has in common, with C++ examples. This README covers what is different in Rust, and [translates the C++ in the guide](#from-the-c-guide-to-rust).
 
-## Contents
-
-- [Why Rust](#why-rust)
-- [From the C++ guide to Rust](#from-the-c-guide-to-rust)
-- [Build and run](#build-and-run)
-- [How the project is laid out](#how-the-project-is-laid-out)
-- [How the mod works](#how-the-mod-works)
-- [Add a hook](#add-a-hook)
-- [Start your own mod](#start-your-own-mod)
-- [Update to a new game version](#update-to-a-new-game-version)
-- [Troubleshooting](#troubleshooting)
-- [Going further](#going-further)
-- [License](#license)
-
 ## Why Rust
 
 What you get:
@@ -30,10 +16,11 @@ What you get:
 - Hooks whose signatures the compiler checks against the game's methods
 - Logs with a backtrace when the mod panics
 - The Rust ecosystem, such as Serde for config files
+- Unit/Integration testing
 
 What it costs:
 
-- Long first builds, because the game's bindings are large
+- Long first builds, because the game's bindings are large (mostly solved with `hint-mostly-unused`)
 - Every game class you use must be enabled as a Cargo feature
 - Large debug builds
 - C++ is still needed for BSML menus, `custom-types` classes and libraries with only a C++ API
@@ -52,8 +39,6 @@ What it costs:
 | [Configs][wiki-configs] | `config-utils` | Serde |
 | [Custom types][wiki-custom-types] and [BSML menus][wiki-bsml] | `custom-types`, BSML | Still C++, [connected to Rust](#menus) |
 
-The guide was written for QPM 1. This project uses QPM 2, so type `qpm2` where the guide says `qpm`. The guide's `qpm s` scripts belong to its template; this project has [its own](#commands).
-
 ## Build and run
 
 ### What you need
@@ -69,46 +54,19 @@ The guide was written for QPM 1. This project uses QPM 2, so type `qpm2` where t
 
 ### Commands
 
-```sh
-qpm2 ndk resolve -d   # once: downloads the Android NDK
-qpm2 qmod zip         # release build, creates darth_maul_rust.qmod
-```
-
-Install the `.qmod` with your usual mod manager. It lists the mods this one depends on, so the mod manager can download them.
-
 While developing:
 
 | Command | What it does |
 | --- | --- |
-| `cargo check` | Checks the code on your PC, without the NDK |
-| `cargo test` | Tests the rules of the settings on your PC |
+| `cargo check` | Rust compile checks |
+| `cargo test` | Unit and integration test |
 | `qpm2 s dev` | Debug build, in `build/debug/arm64-v8a` |
 | `qpm2 s copy` | Debug build, copies it to the headset, restarts the game and saves the device log to `log.log` until you stop it |
 | `qpm2 s ndk-stack` | Turns the addresses of a native crash in `log.log` into file names and line numbers |
 
-`qpm2 s copy` only copies this mod, so install the `.qmod` once first to get its dependencies. Both install to the `mods` folder, so the copy replaces the installed version.
+`qpm2 s copy` only copies this mod, so install the `.qmod` once first to get its dependencies. Both install to the late `mods` folder, so the copy replaces the installed version.
 
 Android builds also write `build/compile_commands.json`, so that [clangd](https://clangd.llvm.org/installation) can complete and check the C++ in your editor. Run `qpm2 s dev` once to create it.
-
-## How the project is laid out
-
-| Path | What it is for |
-| --- | --- |
-| `src/lib.rs` | Entry points that the mod loader calls |
-| `src/config.rs` | The settings, their rules, and the config file |
-| `src/scores.rs` | Turns score submission on and off |
-| `src/ui.rs` | Connects the menus to the settings |
-| `src/hooks/` | The hooks, one file per topic |
-| `cpp/scores.cpp` | Calls MetaCore, which has only a C++ API |
-| `cpp/ui/` | The menus, built with BSML, one file per menu |
-| `build.rs` | Restores the QPM packages, links them and compiles `cpp/` |
-| `Cargo.toml` | Rust dependencies, and the game classes the mod uses |
-| `qpm2.json` | Native dependencies, NDK version, scripts and packaging |
-| `mod.template.json` | Template for the `mod.json` inside the `.qmod` |
-| `.cargo/config.toml` | Faster linking and compiling |
-| `.github/workflows/build.yml` | Builds the `.qmod` on GitHub |
-
-Commit both lock files, `Cargo.lock` and `qpm2.shared.json`, so that everyone builds with the same versions.
 
 ### The libraries
 
@@ -152,20 +110,19 @@ fn SaberClashEffect_LateUpdate(this: &mut SaberClashEffect) {
 
 - **The target** is the method's path in `bs_cordl`. If the parameters or return type don't match, the mod does not compile.
 - **`this`** is the object the method was called on. Leave it out for static methods, as in `NoteBasicCutInfoHelper_GetBasicCutInfo`.
-- **`original`** runs the game's method, and the hooks of other mods on it. Call it unless you mean to replace the method.
-- **When you call it matters.** `PlayerTransforms_Update` moves the hands first, because the original reads their positions. `NoteBasicCutInfoHelper_GetBasicCutInfo` calls it first, because it changes the result.
+- **`original`** runs the game's method, and the hooks of other mods on it.
 
-Hooks do nothing until you call `install()`. Each file in `src/hooks/` has an `install_hooks` function for its own hooks, and `src/hooks/mod.rs` calls them all.
+Hooks do nothing until you call `install()`.
 
 ### Game objects
 
 `Gc<T>` is a reference to a C# object:
 
-- **It can be null.** Check with `is_null()` where the game allows null, as `move_hands` does. Using a null `Gc` panics.
+- **It can be null.**. Using a null `Gc` panics.
 - **It does not keep the object alive.** Use it during the hook, but don't store it. To keep an object for later, store a `SafePtr<T>`. The guide explains [why][wiki-gc].
 - **Unity can destroy it.** A `SafePtr` keeps the C# side of a Unity object, not the object in the scene. Check `is_awake()` before you use one you stored.
 
-Generated methods return a `Result`, because C# methods can throw. C# fields are plain struct fields, such as `this._leftHandTransform`.
+Generated methods return a `Result`, because C# methods can throw. C# fields are plain struct fields`.
 
 ### Panics
 
@@ -188,13 +145,11 @@ let Ok(color) = note_data.get_colorType() else {
 
 The mod creates it with the default values. It reads the file again when the game refreshes the gameplay setup panel, next to the song list, so you can edit it without restarting the game. If the file can't be read, the mod logs an error and keeps its current settings.
 
-Hooks share the config through `CONFIG`, a `Mutex`. Don't lock it twice in the same call, including through a function you call, or the game freezes.
+Hooks share the config through `CONFIG`, a `Mutex`.
 
 ### Score submission
 
-Some settings make the game easier or change the map, so they must not count on the leaderboards. `Config::disables_scores` decides which, and `src/scores.rs` tells [MetaCore](https://github.com/Metalit/MetaCoreBS), which lets several mods turn score submission off without getting in each other's way. The mod does this when it loads and whenever the config changes.
-
-This is always built, even without the menus. If your mod gives players an advantage, do the same.
+Some settings make the game easier or change the map, so they must not count on the leaderboards. `src/scores.rs` uses [MetaCore](https://github.com/Metalit/MetaCoreBS), which lets several mods turn score submission.
 
 ### Menus
 
@@ -247,21 +202,12 @@ Copy this repository, then replace its names:
 | `scripts/copy.ps1` | The library's file name, twice |
 | `.github/workflows/build.yml` | `qmodName` and the library's file name |
 
-Then:
-
-1. Delete the hooks and config you don't need, and their `bs_cordl` features.
-2. If you don't need menus, delete `cpp/ui/`, `src/ui.rs` and the `ui` feature. If your mod never affects scores, delete `cpp/scores.cpp` and `src/scores.rs` too, and `build_cpp` in `build.rs` once no C++ is left.
-3. Remove unused packages from `qpm2.json`: `bsml` and `custom-types` are for the menus, `metacore-bs` for score submission. Players must otherwise install them for nothing.
-4. Run `qpm2 restore`, then `qpm2 qmod zip`.
-
-`"qmod"` in `qpm2.json` says whether players need a package: `required`, `optional` or `none`. Packages you only need to build go in `devDependencies`.
-
 ## Update to a new game version
 
 1. In `qpm2.json`, raise `bs-cordl` to the version for the new game, and the other packages to versions that support it. The game version in the `.qmod` comes from `bs-cordl`.
 2. In `Cargo.toml`, change the `bs_cordl` tag to match. The first two digits after `v` are the game's minor version: `v4700.4.0` is for 1.47.
 3. Run `qpm2 restore`, then `cargo check`, and fix what no longer compiles. Classes and methods that moved or changed show up here.
-4. **Test in the game.** The compiler can't tell when a method keeps its signature but behaves differently.
+4. **Test in the game.** 
 
 If the game's Unity version changed too, `quest_hook` may need another `il2cpp_v…` feature. `bs_cordl` and `quest_hook` must use the same one, and the same `quest-hook-rs` URL, or Cargo builds two copies of the IL2CPP types that don't work together.
 
